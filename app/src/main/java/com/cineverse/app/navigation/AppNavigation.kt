@@ -147,7 +147,10 @@ fun AppNavigation() {
                         ?.getString("movieId")
                         ?.toIntOrNull() ?: 0
 
-                DetailScreen(movieId = movieId)
+                DetailScreen(
+                    movieId = movieId,
+                    onBackClick = { navController.popBackStack() }
+                )
             }
         }
     }

@@ -29,7 +29,10 @@ private val CinemaTextPrimary = Color(0xFFF8F5FF)
 private val CinemaTextSecondary = Color(0xFFD6CCE8)
 
 @Composable
-fun DetailScreen(movieId: Int) {
+fun DetailScreen(
+    movieId: Int,
+    onBackClick: (() -> Unit)? = null
+) {
     var movie by remember { mutableStateOf<Movie?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -90,6 +93,22 @@ fun DetailScreen(movieId: Int) {
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    if (onBackClick != null) {
+                        OutlinedButton(
+                            onClick = onBackClick,
+                            border = BorderStroke(1.dp, CinemaGold),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = CinemaGoldBright
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = "← Regresar",
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+
                     if (posterUrl != null) {
                         Box(
                             modifier = Modifier
