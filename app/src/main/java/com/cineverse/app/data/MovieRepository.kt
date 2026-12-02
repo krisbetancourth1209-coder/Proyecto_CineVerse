@@ -45,4 +45,14 @@ class MovieRepository {
             query = query
         ).results
     }
+
+
+    suspend fun getUpcomingMovies(): List<Movie> {
+        return api.getUpcomingMovies(apiKey).results
+    }
+
+    suspend fun getTopRatedMovies(): List<Movie> {
+        return api.getTopRatedMovies(apiKey).results
+    }
+
 }

@@ -30,7 +30,6 @@ interface TmdbApiService {
         @Query(value = "language") language: String = "es-ES"
     ): GenreResponse
 
-    // Tus nuevos endpoints añadidos
     @GET("search/movie")
     suspend fun searchMovies(
         @Query("api_key") apiKey: String,
@@ -44,4 +43,21 @@ interface TmdbApiService {
         @Query("api_key") apiKey: String,
         @Query("language") language: String = "es-ES"
     ): Movie
+
+
+
+    @GET("movie/upcoming")
+    suspend fun getUpcomingMovies(
+        @Query("api_key") apiKey: String,
+        @Query("language") language: String = "es-ES",
+        @Query("page") page: Int = 1
+    ): MovieResponse
+
+    @GET("movie/top_rated")
+    suspend fun getTopRatedMovies(
+        @Query("api_key") apiKey: String,
+        @Query("language") language: String = "es-ES",
+        @Query("page") page: Int = 1
+    ): MovieResponse
+
 }

@@ -14,6 +14,8 @@ import com.cineverse.app.ui.screens.FavoritesScreen
 import com.cineverse.app.ui.screens.GenresScreen
 import com.cineverse.app.ui.screens.HomeScreen
 import com.cineverse.app.ui.screens.SearchScreen
+import com.cineverse.app.ui.screens.UpcomingScreen
+import com.cineverse.app.ui.screens.TopRatedScreen
 
 private val CinemaNavBg = Color(0xFF1A0F2E)
 private val CinemaGold = Color(0xFFD4AF37)
@@ -29,7 +31,9 @@ fun AppNavigation() {
         "catalog" to "Catálogo",
         "genres" to "Géneros",
         "favorites" to "Favoritos",
-        "search" to "Buscar"
+        "search" to "Buscar",
+        "upcoming" to "Próximamente",
+        "toprated" to "Mejor valoradas"
     )
 
     Scaffold(
@@ -120,8 +124,29 @@ fun AppNavigation() {
                 )
             }
 
+            composable("upcoming") {
+                UpcomingScreen(
+                    onMovieClick = { movieId ->
+                        navController.navigate("detail/$movieId")
+                    }
+                )
+            }
+
+            composable("toprated") {
+                TopRatedScreen(
+                    onMovieClick = { movieId ->
+                        navController.navigate("detail/$movieId")
+                    }
+                )
+            }
+
             composable("detail/{movieId}") { backStackEntry ->
-                val movieId = backStackEntry.arguments?.getString("movieId")?.toIntOrNull() ?: 0
+
+                val movieId =
+                    backStackEntry.arguments
+                        ?.getString("movieId")
+                        ?.toIntOrNull() ?: 0
+
                 DetailScreen(movieId = movieId)
             }
         }
