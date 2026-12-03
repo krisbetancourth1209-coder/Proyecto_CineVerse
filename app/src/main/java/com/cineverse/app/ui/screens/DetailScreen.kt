@@ -1,3 +1,4 @@
+
 package com.cineverse.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
@@ -20,6 +21,7 @@ import coil.compose.AsyncImage
 import com.cineverse.app.data.MovieRepository
 import com.cineverse.app.data.model.Movie
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.aspectRatio
 
 private val CinemaPurpleBg = Color(0xFF140B24)
 private val CinemaPurpleCard = Color(0xFF22133B)
@@ -49,11 +51,13 @@ fun DetailScreen(
 
         isLoading = true
         errorMessage = null
+
         scope.launch {
             try {
                 movie = repository.getMovieDetails(movieId)
             } catch (e: Exception) {
-                errorMessage = "Error al cargar detalles: ${e.localizedMessage ?: "revisa tu conexión"}"
+                errorMessage =
+                    "Error al cargar detalles: ${e.localizedMessage ?: "revisa tu conexión"}"
             } finally {
                 isLoading = false
             }
@@ -73,6 +77,7 @@ fun DetailScreen(
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
+
             errorMessage != null -> {
                 Text(
                     text = errorMessage ?: "",
@@ -81,10 +86,16 @@ fun DetailScreen(
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
+
             movie != null -> {
                 val currentMovie = movie!!
+
                 val posterUrl = currentMovie.posterPath?.let { path ->
-                    if (path.isNotBlank()) "https://image.tmdb.org/t/p/w500$path" else null
+                    if (path.isNotBlank()) {
+                        "https://image.tmdb.org/t/p/w500$path"
+                    } else {
+                        null
+                    }
                 }
 
                 Column(
@@ -93,6 +104,8 @@ fun DetailScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+
+                    // BOTÓN REGRESAR
                     if (onBackClick != null) {
                         OutlinedButton(
                             onClick = onBackClick,
@@ -109,6 +122,7 @@ fun DetailScreen(
                         }
                     }
 
+                    // PÓSTER
                     if (posterUrl != null) {
                         Box(
                             modifier = Modifier
@@ -125,23 +139,28 @@ fun DetailScreen(
                             AsyncImage(
                                 model = posterUrl,
                                 contentDescription = currentMovie.title ?: "Póster de película",
-                                contentScale = ContentScale.Crop,
+                                contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(360.dp)
+                                    .aspectRatio(2f / 3f)
                                     .clip(RoundedCornerShape(14.dp))
                             )
                         }
                     }
 
-                    // Título destacado con acento dorado
+                    // TÍTULO Y CALIFICACIÓN
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = CinemaPurpleCard,
-                        border = BorderStroke(1.dp, CinemaGold.copy(alpha = 0.65f)),
+                        border = BorderStroke(
+                            1.dp,
+                            CinemaGold.copy(alpha = 0.65f)
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
+                        Column(
+                            modifier = Modifier.padding(14.dp)
+                        ) {
                             Text(
                                 text = currentMovie.title ?: "Sin título",
                                 style = MaterialTheme.typography.headlineSmall,
@@ -173,6 +192,7 @@ fun DetailScreen(
                         }
                     }
 
+                    // SINOPSIS
                     Text(
                         text = "Sinopsis",
                         style = MaterialTheme.typography.titleMedium,
@@ -183,12 +203,16 @@ fun DetailScreen(
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = CinemaPurpleCard,
-                        border = BorderStroke(1.dp, CinemaGold.copy(alpha = 0.45f)),
+                        border = BorderStroke(
+                            1.dp,
+                            CinemaGold.copy(alpha = 0.45f)
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = currentMovie.overview?.ifBlank { "Sin sinopsis disponible." }
-                                ?: "Sin sinopsis disponible.",
+                            text = currentMovie.overview.ifBlank {
+                                "Sin sinopsis disponible."
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
                             color = CinemaTextPrimary,
