@@ -1,21 +1,21 @@
+
 package com.cineverse.app.navigation
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
-import com.cineverse.app.ui.screens.CatalogScreen
-import com.cineverse.app.ui.screens.DetailScreen
-import com.cineverse.app.ui.screens.FavoritesScreen
-import com.cineverse.app.ui.screens.GenresScreen
-import com.cineverse.app.ui.screens.HomeScreen
-import com.cineverse.app.ui.screens.SearchScreen
-import com.cineverse.app.ui.screens.UpcomingScreen
-import com.cineverse.app.ui.screens.TopRatedScreen
+import com.cineverse.app.ui.screens.*
 
 private val CinemaNavBg = Color(0xFF1A0F2E)
 private val CinemaGold = Color(0xFFD4AF37)
@@ -26,18 +26,18 @@ fun AppNavigation() {
 
     val navController = rememberNavController()
 
+    // SOLAMENTE CINCO OPCIONES EN LA BARRA INFERIOR
     val items = listOf(
-        "home" to "Inicio",
-        "catalog" to "Catálogo",
-        "genres" to "Géneros",
-        "favorites" to "Favoritos",
-        "search" to "Buscar",
-        "upcoming" to "Próximamente",
-        "toprated" to "Mejor valoradas"
+        Triple("home", "Inicio", Icons.Filled.Home),
+        Triple("catalog", "Catálogo", Icons.Filled.Movie),
+        Triple("genres", "Géneros", Icons.Filled.Category),
+        Triple("toprated", "Top", Icons.Filled.Star),
+        Triple("upcoming", "Estrenos", Icons.Filled.CalendarMonth)
     )
 
     Scaffold(
         bottomBar = {
+
             NavigationBar(
                 containerColor = CinemaNavBg
             ) {
@@ -46,10 +46,11 @@ fun AppNavigation() {
                     navController.currentBackStackEntryAsState()
                         .value?.destination?.route
 
-                items.forEach { (route, label) ->
+                items.forEach { (route, label, icon) ->
 
                     NavigationBarItem(
                         selected = currentRoute == route,
+
                         onClick = {
                             navController.navigate(route) {
                                 popUpTo(
@@ -57,18 +58,26 @@ fun AppNavigation() {
                                 ) {
                                     saveState = true
                                 }
+
                                 launchSingleTop = true
                                 restoreState = true
                             }
                         },
-                        icon = {},
+
+                        icon = {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = label
+                            )
+                        },
+
                         label = {
                             Text(
                                 text = label,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                maxLines = 1
                             )
                         },
+
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = CinemaGold,
                             selectedTextColor = CinemaGold,
@@ -80,6 +89,7 @@ fun AppNavigation() {
                 }
             }
         }
+
     ) { padding ->
 
         NavHost(
@@ -88,18 +98,27 @@ fun AppNavigation() {
             modifier = Modifier.padding(padding)
         ) {
 
+            // INICIO
             composable("home") {
                 HomeScreen(
                     onExploreClick = {
                         navController.navigate("catalog")
+                    },
+                    onSearchClick = {
+                        navController.navigate("search")
+                    },
+                    onFavoritesClick = {
+                        navController.navigate("favorites")
                     }
                 )
             }
 
+            // CATÁLOGO
             composable("catalog") {
                 CatalogScreen()
             }
 
+            // GÉNEROS
             composable("genres") {
                 GenresScreen(
                     onMovieClick = { movieId ->
@@ -108,6 +127,7 @@ fun AppNavigation() {
                 )
             }
 
+            // FAVORITOS
             composable("favorites") {
                 FavoritesScreen(
                     onMovieClick = { movieId ->
@@ -116,6 +136,7 @@ fun AppNavigation() {
                 )
             }
 
+            // BÚSQUEDA
             composable("search") {
                 SearchScreen(
                     onMovieClick = { movieId ->
@@ -124,6 +145,7 @@ fun AppNavigation() {
                 )
             }
 
+            // PRÓXIMOS ESTRENOS
             composable("upcoming") {
                 UpcomingScreen(
                     onMovieClick = { movieId ->
@@ -132,6 +154,7 @@ fun AppNavigation() {
                 )
             }
 
+            // MEJOR VALORADAS
             composable("toprated") {
                 TopRatedScreen(
                     onMovieClick = { movieId ->
@@ -140,6 +163,7 @@ fun AppNavigation() {
                 )
             }
 
+            // DETALLES DE PELÍCULA
             composable("detail/{movieId}") { backStackEntry ->
 
                 val movieId =
@@ -149,7 +173,9 @@ fun AppNavigation() {
 
                 DetailScreen(
                     movieId = movieId,
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = {
+                        navController.popBackStack()
+                    }
                 )
             }
         }

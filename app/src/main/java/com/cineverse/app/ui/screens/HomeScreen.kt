@@ -1,8 +1,10 @@
+
 package com.cineverse.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +19,9 @@ import com.cineverse.app.data.model.Movie
 import com.cineverse.app.ui.components.MovieCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Search
 
 private val CinemaPurpleBg = Color(0xFF140B24)
 private val CinemaGold = Color(0xFFD4AF37)
@@ -26,17 +31,33 @@ private val CinemaTextSecondary = Color(0xFFD6CCE8)
 
 @Composable
 fun HomeScreen(
-    onExploreClick: () -> Unit
+    onExploreClick: () -> Unit,
+    onSearchClick: () -> Unit,
+    onFavoritesClick: () -> Unit
 ) {
-    var movies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var popularMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var topRatedMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var upcomingMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         try {
-            movies = withContext(Dispatchers.IO) {
-                MovieRepository().getPopularMovies()
+            val repository = MovieRepository()
+
+            val result = withContext(Dispatchers.IO) {
+                Triple(
+                    repository.getPopularMovies(),
+                    repository.getTopRatedMovies(),
+                    repository.getUpcomingMovies()
+                )
             }
+
+            popularMovies = result.first
+            topRatedMovies = result.second
+            upcomingMovies = result.third
+
         } catch (e: Exception) {
             error = e.message ?: "No se pudieron cargar las películas"
         } finally {
@@ -44,99 +65,175 @@ fun HomeScreen(
         }
     }
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(CinemaPurpleBg)
-            .padding(16.dp)
+            .background(CinemaPurpleBg),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 16.dp,
+            bottom = 24.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        Text(
-            text = "CineVerse",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = CinemaGoldBright
-        )
 
-        Spacer(modifier = Modifier.height(6.dp))
 
-        Text(
-            text = "Tu universo cinematográfico",
-            style = MaterialTheme.typography.bodyMedium,
-            color = CinemaTextSecondary
-        )
+// ENCABEZADO
+        item {
+            Column {
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Text(
-            text = "Películas populares",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = CinemaTextPrimary
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        when {
-            loading -> {
-                CircularProgressIndicator(color = CinemaGold)
-            }
-
-            error != null -> {
-                Text(
-                    text = "Error: $error",
-                    color = Color(0xFFFF8A80)
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Button(
-                    onClick = onExploreClick,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CinemaGold,
-                        contentColor = CinemaPurpleBg
-                    ),
-                    shape = RoundedCornerShape(12.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
-                    Text("Ir al catálogo", fontWeight = FontWeight.Bold)
-                }
-            }
 
-            movies.isEmpty() -> {
-                Text(
-                    text = "No hay películas disponibles.",
-                    color = CinemaTextSecondary
-                )
-            }
+                    Column {
+                        Text(
+                            text = "CineVerse",
+                            style = MaterialTheme.typography.headlineLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = CinemaGoldBright
+                        )
 
-            else -> {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    items(movies) { movie ->
-                        MovieCard(movie = movie)
+                        Text(
+                            text = "Tu universo cinematográfico",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = CinemaTextSecondary
+                        )
+                    }
+
+                    Row {
+
+                        // BOTÓN DE BÚSQUEDA
+                        IconButton(
+                            onClick = onSearchClick
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Search,
+                                contentDescription = "Buscar películas",
+                                tint = CinemaGoldBright
+                            )
+                        }
+
+                        // BOTÓN DE FAVORITOS
+                        IconButton(
+                            onClick = onFavoritesClick
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Favorite,
+                                contentDescription = "Mis favoritos",
+                                tint = CinemaGoldBright
+                            )
+                        }
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(28.dp))
 
-        Button(
-            onClick = onExploreClick,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = CinemaGold,
-                contentColor = CinemaPurpleBg
-            ),
-            border = BorderStroke(1.dp, CinemaGoldBright),
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-        ) {
+        // BOTÓN EXPLORAR CATÁLOGO
+        item {
+            Button(
+                onClick = onExploreClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CinemaGold,
+                    contentColor = CinemaPurpleBg
+                ),
+                border = BorderStroke(1.dp, CinemaGoldBright),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Text(
+                    text = "Explorar catálogo",
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        // CARGA Y ERRORES
+        if (loading) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 30.dp),
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = CinemaGold)
+                }
+            }
+        } else if (error != null) {
+            item {
+                Text(
+                    text = "Error: $error",
+                    color = Color(0xFFFF8A80)
+                )
+            }
+        } else {
+
+            // PELÍCULAS POPULARES
+            item {
+                MovieSection(
+                    title = "Películas populares",
+                    movies = popularMovies
+                )
+            }
+
+            // TOP 10 MEJOR VALORADAS
+            item {
+                MovieSection(
+                    title = "Top 10 mejor valoradas",
+                    movies = topRatedMovies,
+                    limit = 10
+                )
+            }
+
+            // PRÓXIMOS ESTRENOS
+            item {
+                MovieSection(
+                    title = "Próximos estrenos",
+                    movies = upcomingMovies
+                )
+            }
+        }
+    }
+}
+
+// COMPONENTE REUTILIZABLE PARA CADA SECCIÓN
+@Composable
+private fun MovieSection(
+    title: String,
+    movies: List<Movie>,
+    limit: Int = 20
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = CinemaTextPrimary
+        )
+
+        if (movies.isEmpty()) {
             Text(
-                text = "Explorar catálogo",
-                fontWeight = FontWeight.Bold
+                text = "No hay películas disponibles.",
+                color = CinemaTextSecondary
             )
+        } else {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(end = 8.dp)
+            ) {
+                items(movies.take(limit)) { movie ->
+                    MovieCard(movie = movie)
+                }
+            }
         }
     }
 }

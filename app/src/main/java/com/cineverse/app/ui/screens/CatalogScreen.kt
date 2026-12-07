@@ -1,12 +1,15 @@
+
 package com.cineverse.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items as rowItems
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -41,21 +44,21 @@ fun CatalogScreen() {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
+    // CARGAR GÉNEROS
     LaunchedEffect(Unit) {
         try {
             val repository = MovieRepository()
 
-            val result = withContext(Dispatchers.IO) {
+            genres = withContext(Dispatchers.IO) {
                 repository.getGenres()
             }
-
-            genres = result
 
         } catch (e: Exception) {
             error = e.message ?: "No se pudieron cargar los géneros"
         }
     }
 
+    // CARGAR PELÍCULAS SEGÚN EL GÉNERO
     LaunchedEffect(selectedGenre) {
         loading = true
         error = null
@@ -64,6 +67,7 @@ fun CatalogScreen() {
             movies = withContext(Dispatchers.IO) {
                 MovieRepository().getMovies(selectedGenre)
             }
+
         } catch (e: Exception) {
             error = e.message ?: "No se pudieron cargar las películas"
         } finally {
@@ -71,6 +75,7 @@ fun CatalogScreen() {
         }
     }
 
+    // FILTRAR POR NOMBRE
     val filteredMovies = movies.filter {
         it.title.contains(searchText, ignoreCase = true)
     }
@@ -80,10 +85,16 @@ fun CatalogScreen() {
         modifier = Modifier
             .fillMaxSize()
             .background(CinemaPurpleBg)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(
+            top = 8.dp,
+            bottom = 24.dp
+        ),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+
+        // TÍTULO
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
                 text = "Explorar películas",
@@ -93,20 +104,20 @@ fun CatalogScreen() {
             )
         }
 
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Spacer(modifier = Modifier.height(4.dp))
-        }
-
+        // BUSCADOR
         item(span = { GridItemSpan(maxLineSpan) }) {
             OutlinedTextField(
                 value = searchText,
                 onValueChange = { searchText = it },
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = {
-                    Text("Buscar películas...", color = CinemaTextSecondary)
+                    Text(
+                        "Buscar películas...",
+                        color = CinemaTextSecondary
+                    )
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = CinemaPurpleCard,
                     unfocusedContainerColor = CinemaPurpleCard,
@@ -119,48 +130,73 @@ fun CatalogScreen() {
             )
         }
 
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Spacer(modifier = Modifier.height(4.dp))
-        }
-
+        // TÍTULO DE GÉNEROS
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
                 text = "Géneros",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = CinemaTextPrimary
             )
         }
 
+        // GÉNEROS DESLIZABLES
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Spacer(modifier = Modifier.height(2.dp))
-        }
 
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilterChip(
-                    selected = selectedGenre == null,
-                    onClick = { selectedGenre = null },
-                    label = { Text("Todos", fontWeight = FontWeight.Medium) },
-                    border = BorderStroke(1.dp, CinemaGold.copy(alpha = 0.7f)),
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = CinemaPurpleCard,
-                        labelColor = CinemaTextPrimary,
-                        selectedContainerColor = CinemaGold,
-                        selectedLabelColor = CinemaPurpleBg
-                    )
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(
+                    end = 8.dp,
+                    bottom = 4.dp
                 )
+            ) {
 
-                genres.take(4).forEach { genre ->
+                // OPCIÓN TODOS
+                item {
+                    FilterChip(
+                        selected = selectedGenre == null,
+                        onClick = {
+                            selectedGenre = null
+                        },
+                        label = {
+                            Text(
+                                "Todos",
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(
+                            1.dp,
+                            CinemaGold
+                        ),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = CinemaPurpleCard,
+                            labelColor = CinemaTextPrimary,
+                            selectedContainerColor = CinemaGold,
+                            selectedLabelColor = CinemaPurpleBg
+                        )
+                    )
+                }
+
+                // TODOS LOS GÉNEROS DE TMDB
+                rowItems(genres) { genre ->
+
                     FilterChip(
                         selected = selectedGenre == genre.id,
                         onClick = {
                             selectedGenre = genre.id
                         },
-                        label = { Text(genre.name, fontWeight = FontWeight.Medium) },
-                        border = BorderStroke(1.dp, CinemaGold.copy(alpha = 0.7f)),
+                        label = {
+                            Text(
+                                genre.name,
+                                fontWeight = FontWeight.Medium
+                            )
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(
+                            1.dp,
+                            CinemaGold.copy(alpha = 0.7f)
+                        ),
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = CinemaPurpleCard,
                             labelColor = CinemaTextPrimary,
@@ -172,46 +208,45 @@ fun CatalogScreen() {
             }
         }
 
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Spacer(modifier = Modifier.height(8.dp))
-        }
+        // ESTADO DE CARGA
+        if (loading) {
 
-        when {
-            loading -> {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = CinemaGold)
-                    }
-                }
-            }
-
-            error != null -> {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        text = "Error: $error",
-                        color = Color(0xFFFF8A80)
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 30.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = CinemaGold
                     )
                 }
             }
 
-            filteredMovies.isEmpty() -> {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        text = "No se encontraron películas.",
-                        color = CinemaTextSecondary
-                    )
-                }
+        } else if (error != null) {
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    text = "Error: $error",
+                    color = Color(0xFFFF8A80)
+                )
             }
 
-            else -> {
-                items(filteredMovies) { movie ->
-                    MovieCard(movie = movie)
-                }
+        } else if (filteredMovies.isEmpty()) {
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    text = "No se encontraron películas.",
+                    color = CinemaTextSecondary
+                )
+            }
+
+        } else {
+
+            // CUADRÍCULA DE PELÍCULAS
+            gridItems(filteredMovies) { movie ->
+                MovieCard(movie = movie)
             }
         }
     }
