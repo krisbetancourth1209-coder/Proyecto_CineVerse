@@ -19,6 +19,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.cineverse.app.data.MovieRepository
 import com.cineverse.app.data.model.Movie
+import com.cineverse.app.ui.components.ScreenTitle
 import kotlinx.coroutines.launch
 
 private val CinemaPurpleBg = Color(0xFF140B24)
@@ -70,14 +71,11 @@ fun SearchScreen(onMovieClick: (Int) -> Unit) {
             .background(CinemaPurpleBg)
             .padding(16.dp)
     ) {
-        Text(
-            text = "Buscar películas",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = CinemaGoldBright
+        ScreenTitle(
+            title = "Buscar películas"
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         OutlinedTextField(
             value = query,

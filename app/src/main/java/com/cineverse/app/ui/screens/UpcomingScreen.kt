@@ -1,5 +1,6 @@
 package com.cineverse.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.cineverse.app.data.MovieRepository
 import com.cineverse.app.data.model.Movie
+import com.cineverse.app.ui.components.ScreenTitle
 
 private val UpcomingBg = Color(0xFF140B24)
 private val UpcomingCard = Color(0xFF22133B)
@@ -51,19 +53,12 @@ fun UpcomingScreen(onMovieClick: (Int) -> Unit) {
             .background(UpcomingBg)
             .padding(16.dp)
     ) {
-
-        Text(
-            text = "Próximos estrenos",
-            color = UpcomingBright,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+        ScreenTitle(
+            title = "Próximos estrenos",
+            subtitle = "Descubre las películas que llegarán próximamente."
         )
 
-        Text(
-            text = "Descubre las películas que llegarán próximamente.",
-            color = UpcomingSecondary,
-            modifier = Modifier.padding(top = 6.dp, bottom = 18.dp)
-        )
+        Spacer(modifier = Modifier.height(18.dp))
 
         when {
             isLoading -> {
@@ -91,7 +86,7 @@ fun UpcomingScreen(onMovieClick: (Int) -> Unit) {
                                 .clickable { onMovieClick(movie.id) },
                             color = UpcomingCard,
                             shape = RoundedCornerShape(16.dp),
-                            border = androidx.compose.foundation.BorderStroke(
+                            border = BorderStroke(
                                 1.dp, UpcomingGold.copy(alpha = 0.55f)
                             )
                         ) {

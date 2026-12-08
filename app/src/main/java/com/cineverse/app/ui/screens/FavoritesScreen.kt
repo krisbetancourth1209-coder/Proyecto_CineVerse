@@ -19,6 +19,7 @@ import com.cineverse.app.data.FavoritesManager
 import com.cineverse.app.data.MovieRepository
 import com.cineverse.app.data.model.Movie
 import com.cineverse.app.ui.components.MovieCard
+import com.cineverse.app.ui.components.ScreenTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -58,19 +59,9 @@ fun FavoritesScreen(
             .background(CinemaPurpleBg)
             .padding(16.dp)
     ) {
-        Text(
-            text = "Favoritos",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = CinemaGoldBright
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Text(
-            text = "Películas guardadas: ${favorites.size}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = CinemaTextSecondary
+        ScreenTitle(
+            title = "Favoritos",
+            subtitle = "Películas guardadas: ${favorites.size}"
         )
 
         Spacer(modifier = Modifier.height(16.dp))

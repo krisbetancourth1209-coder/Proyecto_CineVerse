@@ -1,4 +1,3 @@
-
 package com.cineverse.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
@@ -20,8 +19,8 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.cineverse.app.data.MovieRepository
 import com.cineverse.app.data.model.Movie
+import com.cineverse.app.ui.components.ScreenTitle
 import kotlinx.coroutines.launch
-import androidx.compose.foundation.layout.aspectRatio
 
 private val CinemaPurpleBg = Color(0xFF140B24)
 private val CinemaPurpleCard = Color(0xFF22133B)
@@ -104,8 +103,6 @@ fun DetailScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-
-                    // BOTÓN REGRESAR
                     if (onBackClick != null) {
                         OutlinedButton(
                             onClick = onBackClick,
@@ -122,7 +119,14 @@ fun DetailScreen(
                         }
                     }
 
-                    // PÓSTER
+                    // TÍTULO PRINCIPAL DE LA PELÍCULA CON ACENTO DORADO
+                    ScreenTitle(
+                        title = currentMovie.title ?: "Sin título",
+                        subtitle = currentMovie.releaseDate
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { "Estreno: $it" }
+                    )
+
                     if (posterUrl != null) {
                         Box(
                             modifier = Modifier
@@ -148,7 +152,6 @@ fun DetailScreen(
                         }
                     }
 
-                    // TÍTULO Y CALIFICACIÓN
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = CinemaPurpleCard,
@@ -158,46 +161,31 @@ fun DetailScreen(
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp)
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = currentMovie.title ?: "Sin título",
-                                style = MaterialTheme.typography.headlineSmall,
+                                text = "★ ${String.format("%.1f", currentMovie.voteAverage)} / 10",
+                                style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = CinemaGoldBright
+                                color = CinemaGold
                             )
 
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                            if (!currentMovie.releaseDate.isNullOrBlank()) {
                                 Text(
-                                    text = "★ ${String.format("%.1f", currentMovie.voteAverage)} / 10",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = CinemaGold
+                                    text = "• Estreno: ${currentMovie.releaseDate}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = CinemaTextSecondary
                                 )
-
-                                if (!currentMovie.releaseDate.isNullOrBlank()) {
-                                    Text(
-                                        text = "• Estreno: ${currentMovie.releaseDate}",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = CinemaTextSecondary
-                                    )
-                                }
                             }
                         }
                     }
 
-                    // SINOPSIS
-                    Text(
-                        text = "Sinopsis",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = CinemaGoldBright
+                    // SECCIÓN SINOPSIS CON ACENTO DORADO
+                    ScreenTitle(
+                        title = "Sinopsis"
                     )
 
                     Surface(

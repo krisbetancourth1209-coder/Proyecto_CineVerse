@@ -1,4 +1,3 @@
-
 package com.cineverse.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
@@ -22,13 +21,13 @@ import com.cineverse.app.data.MovieRepository
 import com.cineverse.app.data.model.Genre
 import com.cineverse.app.data.model.Movie
 import com.cineverse.app.ui.components.MovieCard
+import com.cineverse.app.ui.components.ScreenTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private val CinemaPurpleBg = Color(0xFF140B24)
 private val CinemaPurpleCard = Color(0xFF22133B)
 private val CinemaGold = Color(0xFFD4AF37)
-private val CinemaGoldBright = Color(0xFFF3D06B)
 private val CinemaTextPrimary = Color(0xFFF8F5FF)
 private val CinemaTextSecondary = Color(0xFFD6CCE8)
 
@@ -87,20 +86,17 @@ fun CatalogScreen() {
             .background(CinemaPurpleBg)
             .padding(horizontal = 16.dp),
         contentPadding = PaddingValues(
-            top = 8.dp,
+            top = 12.dp,
             bottom = 24.dp
         ),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
 
-        // TÍTULO
+        // TÍTULO PRINCIPAL CON ACENTO DORADO SUTIL
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Text(
-                text = "Explorar películas",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = CinemaGoldBright
+            ScreenTitle(
+                title = "Explorar películas"
             )
         }
 

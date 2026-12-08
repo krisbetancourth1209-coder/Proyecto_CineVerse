@@ -1,27 +1,33 @@
-
 package com.cineverse.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import com.cineverse.app.data.MovieRepository
-import com.cineverse.app.data.model.Movie
-import com.cineverse.app.ui.components.MovieCard
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.cineverse.app.R
+import com.cineverse.app.data.MovieRepository
+import com.cineverse.app.data.model.Movie
+import com.cineverse.app.ui.components.MovieCard
+import com.cineverse.app.ui.components.ScreenTitle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val CinemaPurpleBg = Color(0xFF140B24)
 private val CinemaGold = Color(0xFFD4AF37)
@@ -57,7 +63,6 @@ fun HomeScreen(
             popularMovies = result.first
             topRatedMovies = result.second
             upcomingMovies = result.third
-
         } catch (e: Exception) {
             error = e.message ?: "No se pudieron cargar las películas"
         } finally {
@@ -77,63 +82,53 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-
-
-// ENCABEZADO
         item {
-            Column {
-
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.logo_cv),
+                        contentDescription = "Logo CineVerse",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                    )
 
-                    Column {
-                        Text(
-                            text = "CineVerse",
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = CinemaGoldBright
-                        )
+                    ScreenTitle(
+                        title = "CineVerse",
+                        subtitle = "Tu universo cinematográfico",
+                        modifier = Modifier.weight(1f)
+                    )
+                }
 
-                        Text(
-                            text = "Tu universo cinematográfico",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = CinemaTextSecondary
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onSearchClick) {
+                        Icon(
+                            imageVector = Icons.Filled.Search,
+                            contentDescription = "Buscar películas",
+                            tint = CinemaGoldBright
                         )
                     }
 
-                    Row {
-
-                        // BOTÓN DE BÚSQUEDA
-                        IconButton(
-                            onClick = onSearchClick
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Search,
-                                contentDescription = "Buscar películas",
-                                tint = CinemaGoldBright
-                            )
-                        }
-
-                        // BOTÓN DE FAVORITOS
-                        IconButton(
-                            onClick = onFavoritesClick
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Favorite,
-                                contentDescription = "Mis favoritos",
-                                tint = CinemaGoldBright
-                            )
-                        }
+                    IconButton(onClick = onFavoritesClick) {
+                        Icon(
+                            imageVector = Icons.Filled.Favorite,
+                            contentDescription = "Mis favoritos",
+                            tint = CinemaGoldBright
+                        )
                     }
                 }
             }
         }
 
-
-        // BOTÓN EXPLORAR CATÁLOGO
         item {
             Button(
                 onClick = onExploreClick,
@@ -154,14 +149,13 @@ fun HomeScreen(
             }
         }
 
-        // CARGA Y ERRORES
         if (loading) {
             item {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 30.dp),
-                    contentAlignment = androidx.compose.ui.Alignment.Center
+                    contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(color = CinemaGold)
                 }
@@ -174,8 +168,6 @@ fun HomeScreen(
                 )
             }
         } else {
-
-            // PELÍCULAS POPULARES
             item {
                 MovieSection(
                     title = "Películas populares",
@@ -183,7 +175,6 @@ fun HomeScreen(
                 )
             }
 
-            // TOP 10 MEJOR VALORADAS
             item {
                 MovieSection(
                     title = "Top 10 mejor valoradas",
@@ -192,7 +183,6 @@ fun HomeScreen(
                 )
             }
 
-            // PRÓXIMOS ESTRENOS
             item {
                 MovieSection(
                     title = "Próximos estrenos",
@@ -203,7 +193,6 @@ fun HomeScreen(
     }
 }
 
-// COMPONENTE REUTILIZABLE PARA CADA SECCIÓN
 @Composable
 private fun MovieSection(
     title: String,

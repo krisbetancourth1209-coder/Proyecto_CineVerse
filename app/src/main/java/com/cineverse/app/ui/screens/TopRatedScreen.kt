@@ -1,5 +1,6 @@
 package com.cineverse.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.cineverse.app.data.MovieRepository
 import com.cineverse.app.data.model.Movie
+import com.cineverse.app.ui.components.ScreenTitle
 
 private val RatedBg = Color(0xFF140B24)
 private val RatedCard = Color(0xFF22133B)
@@ -51,19 +53,12 @@ fun TopRatedScreen(onMovieClick: (Int) -> Unit) {
             .background(RatedBg)
             .padding(16.dp)
     ) {
-
-        Text(
-            text = "Mejores valoradas",
-            color = RatedBright,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+        ScreenTitle(
+            title = "Mejores valoradas",
+            subtitle = "Las películas favoritas de los espectadores."
         )
 
-        Text(
-            text = "Las películas favoritas de los espectadores.",
-            color = RatedSecondary,
-            modifier = Modifier.padding(top = 6.dp, bottom = 18.dp)
-        )
+        Spacer(modifier = Modifier.height(18.dp))
 
         when {
             isLoading -> {
@@ -91,7 +86,7 @@ fun TopRatedScreen(onMovieClick: (Int) -> Unit) {
                                 .clickable { onMovieClick(movie.id) },
                             color = RatedCard,
                             shape = RoundedCornerShape(16.dp),
-                            border = androidx.compose.foundation.BorderStroke(
+                            border = BorderStroke(
                                 1.dp, RatedGold.copy(alpha = 0.55f)
                             )
                         ) {

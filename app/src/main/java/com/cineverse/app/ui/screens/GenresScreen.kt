@@ -26,6 +26,7 @@ import com.cineverse.app.data.MovieRepository
 import com.cineverse.app.data.model.Genre
 import com.cineverse.app.data.model.Movie
 import com.cineverse.app.ui.components.MovieCard
+import com.cineverse.app.ui.components.ScreenTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -203,19 +204,9 @@ fun GenresScreen(
                 }
             }
         } else {
-            Text(
-                text = "Géneros",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = CinemaGoldBright
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "Explora películas por categoría",
-                style = MaterialTheme.typography.bodyMedium,
-                color = CinemaTextSecondary
+            ScreenTitle(
+                title = "Géneros",
+                subtitle = "Explora películas por categoría"
             )
 
             Spacer(modifier = Modifier.height(16.dp))
